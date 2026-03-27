@@ -1,0 +1,9 @@
+go-api-test-runner
+*.test
+.env
+.env.*
+.DS_Store
+.claude/
+.idea/
+.vscode/
+*.swp
