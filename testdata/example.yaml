@@ -1,0 +1,57 @@
+name: JSONPlaceholder API
+
+tests:
+  - name: List posts returns 200
+    method: GET
+    url: https://jsonplaceholder.typicode.com/posts
+    assert:
+      status: 200
+      headers:
+        Content-Type: application/json; charset=utf-8
+      body_contains:
+        - userId
+      max_response_ms: 3000
+
+  - name: Get single post
+    method: GET
+    url: https://jsonplaceholder.typicode.com/posts/1
+    assert:
+      status: 200
+      json_path:
+        - path: id
+          expected: 1
+        - path: userId
+          expected: 1
+      max_response_ms: 3000
+
+  - name: Create post returns 201
+    method: POST
+    url: https://jsonplaceholder.typicode.com/posts
+    headers:
+      Content-Type: application/json
+    body: |
+      {"title": "test post", "body": "hello world", "userId": 1}
+    assert:
+      status: 201
+      json_path:
+        - path: title
+          expected: test post
+
+  - name: Get non-existent post returns 404
+    method: GET
+    url: https://jsonplaceholder.typicode.com/posts/99999
+    assert:
+      status: 404
+
+  - name: List users with env-var auth (demo)
+    method: GET
+    url: https://jsonplaceholder.typicode.com/users
+    headers:
+      Authorization: "Bearer ${API_TOKEN}"
+    assert:
+      status: 200
+      body_contains:
+        - email
+      body_matches:
+        - '"id":\s*\d+'
+      max_response_ms: 3000
